@@ -109,6 +109,30 @@ if command -v fzf &>/dev/null; then
   export FZF_CTRL_R_OPTS="--sort --exact"
 fi
 
+# ── 端末モードのリセット ─────────────────────────────────
+# Claude Code・fzf・neovim 等が端末のモードを ON にしたまま異常終了すると、
+# プロンプトに raw のエスケープシーケンスが流れ込む（例: "9;5u" や "35;34;25M"）。
+# precmd フックで毎回、正常な状態に戻す（対応していない端末では無視されるので無害）。
+# Claude Code 側は異常終了時の後片付けに対応しない方針のため、シェル側で防御する。
+#   \e[<u              : Kitty Keyboard Protocol のスタックをポップ（空でも無害）
+#   \e[?1000l〜1003l   : マウス報告（クリック／ドラッグ／移動）を解除
+#   \e[?1006l          : SGR 形式のマウス座標を解除
+#   \e[?1004l          : フォーカス報告を解除（focus-follows-mouse での ^[[I/^[[O 混入を防ぐ）
+# ※ bracketed paste（2004）は zle が管理するのでここでは触らない
+# ※ 初回の precmd は p10k の instant prompt が終わる前に走る。ここで出力すると
+#   "Console output during zsh initialization" の警告が出るため、初回はスキップする
+#   （起動直後はまだ何も動いていないので、戻すべきモードもない）
+autoload -Uz add-zsh-hook
+typeset -g _reset_terminal_modes_skip=1
+function _reset_terminal_modes() {
+  if (( _reset_terminal_modes_skip )); then
+    _reset_terminal_modes_skip=0
+    return
+  fi
+  printf '\e[<u\e[?1000l\e[?1002l\e[?1003l\e[?1006l\e[?1004l'
+}
+add-zsh-hook precmd _reset_terminal_modes
+
 # ── Ghostty shell-integration ────────────────────────────
 # タブ・ペイン分割時の CWD 引き継ぎ、プロンプトマーク、コマンドタイトルなどを有効にする。
 # Ghostty 起動時に $GHOSTTY_RESOURCES_DIR が設定されている場合のみ読み込む。
