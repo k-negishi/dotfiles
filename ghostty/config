@@ -25,7 +25,7 @@ shell-integration-features = cursor,sudo,title
 font-family = "Ricty Diminished"
 
 # フォントサイズ（pt 単位）
-font-size = 16
+font-size = 15
 
 # セルの高さ調整（行間スペース）。パーセント指定で元の高さからの増減量を指定する
 # 例: 20%=20%増、-10%=10%減、0%=デフォルト
@@ -112,8 +112,11 @@ macos-option-as-alt = true
 # 誤操作による作業中のセッション消失を防ぐ（実行中プロセスがある場合のみ表示したい場合は false のまま）
 confirm-close-surface = true
 
-# スクロールバックバッファの行数（長い git log や Claude Code 出力を遡れるように多めに確保）
-scrollback-limit = 100000
+# スクロールバックバッファのサイズ（バイト単位 ※行数ではない）
+# Claude Code は 1 回の応答で数千行の出力になることがあるため、十分大きな値を設定する
+# 100,000 bytes ≒ 97KB ≒ 約500〜600行 しか保存できないため、10MB に変更
+# 10MB = 10,000,000 bytes ≒ 約5万〜10万行分（メモリは遅延割り当てのため起動時は消費しない）
+scrollback-limit = 10000000
 
 # タイピング中はマウスカーソルを非表示にする
 mouse-hide-while-typing = true
